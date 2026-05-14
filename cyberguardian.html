@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Guardian — Signal or Scam?</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1823;
+  --surface: #17232b;
+  --card: #1e2938;
+  --border: #2f4565;
+  --border-bright: #5a7ab1;
+  --green: #64ffb5;
+  --green-dim: #46d09a;
+  --green-dark: #034f2d;
+  --green-glow: rgba(100,255,181,0.16);
+  --red: #ff597a;
+  --red-dim: #e64a66;
+  --red-dark: #3b101d;
+  --amber: #ffc159;
+  --amber-dark: #55380f;
+  --blue: #66ccff;
+  --blue-dark: #0a2642;
+  --purple: #c081ff;
+  --text: #ecf4ff;
+  --text-dim: #9bb8d4;
+  --text-bright: #ffffff;
+  --mono: 'Share Tech Mono', monospace;
+  --display: 'Orbitron', sans-serif;
+  --body: 'Rajdhani', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* scanline overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.02) 3px, rgba(0,0,0,0.02) 5px);
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* noise texture */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0.3;
+}
+
+#app {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 16px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── SCREENS ─── */
+.screen { display: none; flex-direction: column; flex: 1; }
+.screen.active { display: flex; }
+
+/* ─── HEADER BAR ─── */
+.hdr {
+  display: flex;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+  gap: 12px;
+}
+.hdr-logo {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--green);
+  letter-spacing: 2px;
+  text-shadow: 0 0 20px var(--green);
+}
+.hdr-sep { flex: 1; height: 1px; background: var(--border); }
+.hdr-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+/* ─── MENU ─── */
+#menu {
+  align-items: center;
+  justify-content: center;
+  padding: 40px 0;
+  gap: 0;
+}
+
+.menu-hero {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.agency-badge {
+  display: inline-block;
+  border: 1px solid var(--green);
+  padding: 6px 20px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--green);
+  letter-spacing: 3px;
+  margin-bottom: 24px;
+  text-shadow: 0 0 10px var(--green);
+  box-shadow: 0 0 20px rgba(0,255,136,0.1), inset 0 0 20px rgba(0,255,136,0.03);
+}
+
+.game-title {
+  font-family: var(--display);
+  font-size: clamp(28px, 6vw, 52px);
+  font-weight: 900;
+  color: var(--text-bright);
+  letter-spacing: -1px;
+  line-height: 1.05;
+  margin-bottom: 8px;
+}
+
+.game-title span { color: var(--green); text-shadow: 0 0 30px var(--green); }
+
+.game-subtitle {
+  font-family: var(--body);
+  font-size: 16px;
+  color: var(--text-dim);
+  font-weight: 300;
+  letter-spacing: 1px;
+  margin-bottom: 40px;
+}
+
+.rank-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border-bright);
+  padding: 8px 20px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 40px;
+}
+.rank-row .rank-name { color: var(--amber); }
+.rank-row .xp-val { color: var(--text-bright); }
+
+.stats-row {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-bottom: 48px;
+}
+.stat-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 16px 24px;
+  text-align: center;
+  min-width: 100px;
+}
+.stat-box .val {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--green);
+  display: block;
+  margin-bottom: 4px;
+}
+.stat-box .lbl {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+}
+
+/* ─── BUTTONS ─── */
+.btn {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  padding: 14px 28px;
+  border: 1px solid;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-transform: uppercase;
+  width: 100%;
+  background: transparent;
+}
+
+.btn-primary {
+  border-color: var(--green);
+  color: var(--green);
+  text-shadow: 0 0 10px var(--green);
+  box-shadow: 0 0 20px rgba(0,255,136,0.1), inset 0 0 20px rgba(0,255,136,0.05);
+}
+.btn-primary:hover {
+  background: var(--green-glow);
+  box-shadow: 0 0 32px rgba(100,255,181,0.32), inset 0 0 28px rgba(100,255,181,0.1);
+}
+
+.btn-ghost {
+  border-color: var(--border-bright);
+  color: var(--text-dim);
+}
+.btn-ghost:hover {
+  border-color: var(--text-bright);
+  color: var(--text-bright);
+  background: rgba(255,255,255,0.05);
+}
+
+.btn-danger {
+  border-color: var(--red);
+  color: var(--red);
+}
+.btn-danger:hover { background: rgba(255,89,122,0.12); }
+
+.btn-sm {
+  padding: 8px 16px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  width: auto;
+}
+
+/* ─── HOW TO PLAY ─── */
+#howto { padding: 20px 0; }
+.howto-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.howto-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 16px;
+}
+.howto-card .hc-icon {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+.howto-card .hc-title {
+  font-family: var(--display);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--green);
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+.howto-card .hc-text {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.55;
+  font-weight: 300;
+}
+
+/* ─── MISSION SELECT ─── */
+#missions { padding: 20px 0; }
+.section-title {
+  font-family: var(--display);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-dim);
+  letter-spacing: 3px;
+  margin-bottom: 16px;
+  text-transform: uppercase;
+}
+.mission-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+.mission-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.mission-item:hover:not(.locked) {
+  border-color: var(--green);
+  background: var(--green-glow);
+}
+.mission-item.locked { opacity: 0.4; cursor: not-allowed; }
+.mission-item.done { border-color: var(--border-bright); }
+
+.mi-icon {
+  font-size: 22px;
+  width: 36px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.mi-info { flex: 1; }
+.mi-title {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-bright);
+  letter-spacing: 1px;
+  margin-bottom: 3px;
+}
+.mi-desc {
+  font-size: 13px;
+  color: var(--text-dim);
+  font-weight: 300;
+}
+.mi-meta {
+  text-align: right;
+  flex-shrink: 0;
+}
+.mi-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.mi-tag.done-tag {
+  border-color: var(--green-dim);
+  color: var(--green-dim);
+}
+.mi-qs {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+/* ─── GAME SCREEN ─── */
+#game { padding: 0; }
+
+.game-topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.gtb-mission {
+  font-family: var(--display);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hud-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  padding: 5px 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.hud-pill .hud-val {
+  color: var(--text-bright);
+  font-weight: bold;
+}
+.hud-pill.shield-pill .hud-val { color: var(--green); }
+.hud-pill.shield-pill.warn .hud-val { color: var(--amber); }
+.hud-pill.shield-pill.crit .hud-val { color: var(--red); }
+
+/* timer */
+.timer-wrap {
+  display: none;
+  height: 3px;
+  background: var(--border);
+  margin-bottom: 20px;
+}
+.timer-fill {
+  height: 3px;
+  background: var(--green);
+  transition: width 1s linear, background 0.3s;
+}
+.timer-fill.warn { background: var(--amber); }
+.timer-fill.danger { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+.art-timer { display: none; }
+
+.game-body { padding: 0 0 24px; }
+
+.q-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.q-dots { display: flex; gap: 5px; flex: 1; }
+.q-dot {
+  height: 3px;
+  flex: 1;
+  background: var(--border);
+  transition: background 0.3s;
+}
+.q-dot.done { background: var(--green); }
+.q-dot.current { background: var(--text-dim); }
+.q-counter {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+/* artefact */
+.artefact {
+  background: var(--surface);
+  border: 1px solid var(--border-bright);
+  margin-bottom: 16px;
+  position: relative;
+}
+.artefact-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+.art-type {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 8px;
+  border: 1px solid;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.art-type.email { border-color: var(--purple); color: var(--purple); }
+.art-type.sms { border-color: var(--amber); color: var(--amber); }
+.art-type.dm { border-color: var(--blue); color: var(--blue); }
+.art-type.login { border-color: var(--green-dim); color: var(--green-dim); }
+.art-type.other { border-color: var(--text-dim); color: var(--text-dim); }
+.art-from {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.art-timer {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  min-width: 28px;
+  text-align: right;
+}
+.art-timer.warn { color: var(--amber); }
+.art-timer.danger { color: var(--red); }
+
+.artefact-body {
+  padding: 20px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.suspicious { color: var(--red); font-weight: bold; }
+
+/* tools */
+.tools-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.tool-btn {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 7px 14px;
+  border: 1px solid var(--border-bright);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.12s;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tool-btn:hover:not(:disabled) {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.tool-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.tool-btn .count {
+  background: var(--border);
+  padding: 1px 5px;
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+/* hint/inspect reveal */
+.reveal-box {
+  background: var(--blue-dark);
+  border: 1px solid var(--blue);
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--blue);
+  line-height: 1.65;
+  white-space: pre-wrap;
+  display: none;
+}
+.reveal-box.show { display: block; }
+.reveal-box .reveal-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+  display: block;
+}
+
+/* choices */
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.choice-btn {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 13px 14px;
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.4;
+  transition: all 0.12s;
+}
+.choice-btn:hover:not(:disabled) {
+  border-color: var(--text-dim);
+  background: rgba(200,216,232,0.05);
+}
+.choice-btn:disabled { cursor: not-allowed; }
+.choice-btn.correct {
+  border-color: var(--green);
+  background: var(--green-dark);
+  color: var(--green);
+}
+.choice-btn.wrong {
+  border-color: var(--red);
+  background: var(--red-dark);
+  color: var(--red);
+}
+
+/* feedback */
+.feedback-box {
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  font-size: 14px;
+  line-height: 1.6;
+  font-weight: 300;
+  margin-bottom: 16px;
+  display: none;
+}
+.feedback-box.show { display: block; }
+.feedback-box.good {
+  border-color: var(--green-dim);
+  background: var(--green-dark);
+  color: var(--green);
+}
+.feedback-box.bad {
+  border-color: var(--red-dim);
+  background: var(--red-dark);
+  color: var(--red);
+}
+.feedback-box.timeout {
+  border-color: var(--amber);
+  background: var(--amber-dark);
+  color: var(--amber);
+}
+.feedback-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+  display: block;
+  opacity: 0.7;
+}
+
+.next-row { display: flex; justify-content: flex-end; }
+
+/* ─── DEBRIEF ─── */
+#debrief { padding: 20px 0; }
+
+.debrief-hero {
+  border: 1px solid var(--border-bright);
+  background: var(--card);
+  padding: 32px;
+  text-align: center;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.debrief-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(0,255,136,0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+.db-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+.db-score {
+  font-family: var(--display);
+  font-size: 64px;
+  font-weight: 900;
+  color: var(--green);
+  text-shadow: 0 0 40px var(--green);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.db-mission { font-size: 15px; color: var(--text-dim); font-weight: 300; margin-bottom: 20px; }
+.db-rank {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--amber);
+  padding: 6px 16px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--amber);
+}
+
+.results-section { margin-bottom: 24px; }
+
+.result-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.result-item:last-child { border-bottom: none; }
+.ri-indicator {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  margin-top: 1px;
+}
+.ri-indicator.ok { color: var(--green); border: 1px solid var(--green); }
+.ri-indicator.fail { color: var(--red); border: 1px solid var(--red); }
+.ri-indicator.skip { color: var(--amber); border: 1px solid var(--amber); }
+.ri-content {}
+.ri-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-bottom: 3px;
+}
+.ri-text {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.5;
+  font-weight: 300;
+}
+
+.xp-section { margin-bottom: 24px; }
+.xp-header {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+.xp-track {
+  height: 6px;
+  background: var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.xp-fill {
+  height: 6px;
+  background: var(--purple);
+  width: 0;
+  transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: 0 0 10px var(--purple);
+}
+
+.debrief-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* ─── SECTION HEADER ─── */
+.screen-hdr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.screen-hdr-title {
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-bright);
+  letter-spacing: 2px;
+  flex: 1;
+}
+.back-link {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  cursor: pointer;
+  background: none;
+  border: none;
+  letter-spacing: 1px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.back-link:hover { color: var(--green); }
+
+/* ─── BLINKING CURSOR ─── */
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+.cursor {
+  display: inline-block;
+  width: 8px;
+  height: 14px;
+  background: var(--green);
+  vertical-align: middle;
+  animation: blink 1s step-end infinite;
+  margin-left: 2px;
+}
+
+/* ─── XP GAINED FLASH ─── */
+@keyframes xpPop { 0%{opacity:1;transform:translateY(0)} 100%{opacity:0;transform:translateY(-30px)} }
+.xp-pop {
+  position: fixed;
+  font-family: var(--display);
+  font-size: 13px;
+  color: var(--green);
+  font-weight: 700;
+  pointer-events: none;
+  animation: xpPop 1.2s ease-out forwards;
+  z-index: 1000;
+  text-shadow: 0 0 10px var(--green);
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 480px) {
+  .choices { grid-template-columns: 1fr; }
+  .howto-grid { grid-template-columns: 1fr; }
+  .debrief-actions { grid-template-columns: 1fr; }
+  .stats-row { gap: 8px; }
+  .stat-box { padding: 12px 16px; min-width: 80px; }
+  .db-score { font-size: 48px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ── MENU ── -->
+  <div class="screen active" id="menu">
+    <div class="hdr">
+      <div class="hdr-logo">DSA</div>
+      <div class="hdr-sep"></div>
+      <div class="hdr-tag">DIGITAL SAFETY AGENCY // v2.4</div>
+    </div>
+    <div class="menu-hero">
+      <div class="agency-badge">CLASSIFIED TRAINING PROGRAM</div>
+      <div class="game-title">CYBER<br><span>GUARDIAN</span></div>
+      <div class="game-subtitle">Signal or Scam? — Analyst Training<span class="cursor"></span></div>
+      <div class="rank-row">
+        CLEARANCE: <span class="rank-name" id="m-rank">INTERN</span>
+        &nbsp;|&nbsp;
+        XP: <span class="xp-val" id="m-xp">0</span>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <span class="val" id="m-played">0</span>
+          <span class="lbl">MISSIONS</span>
+        </div>
+        <div class="stat-box">
+          <span class="val" id="m-correct">0</span>
+          <span class="lbl">CORRECT</span>
+        </div>
+        <div class="stat-box">
+          <span class="val" id="m-best">—</span>
+          <span class="lbl">BEST SCORE</span>
+        </div>
+      </div>
+      <div class="menu-actions">
+        <button class="btn btn-primary" onclick="show('missions')">▶ DEPLOY TO MISSION</button>
+        <button class="btn btn-ghost" onclick="show('howto')">HOW TO PLAY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── HOW TO PLAY ── -->
+  <div class="screen" id="howto">
+    <div class="screen-hdr">
+      <button class="back-link" onclick="show('menu')">← BACK</button>
+      <div class="screen-hdr-title">ANALYST BRIEFING</div>
+    </div>
+    <div class="howto-grid">
+      <div class="howto-card">
+        <div class="hc-icon">📨</div>
+        <div class="hc-title">TRIAGE ARTEFACTS</div>
+        <div class="hc-text">You receive emails, texts, login pages and social media messages. Is each one safe, a threat, or needs escalation?</div>
+      </div>
+      <div class="howto-card">
+        <div class="hc-icon">⏱</div>
+        <div class="hc-title">RESPOND WITH CONFIDENCE</div>
+        <div class="hc-text">No countdown. Take the time you need to analyze each artefact carefully.</div>
+      </div>
+      <div class="howto-card">
+        <div class="hc-icon">🔍</div>
+        <div class="hc-title">INSPECT TOOL (×2)</div>
+        <div class="hc-text">Reveals hidden clues — real URLs, sender metadata, domain registration dates. 2 uses per mission.</div>
+      </div>
+      <div class="howto-card">
+        <div class="hc-icon">💡</div>
+        <div class="hc-title">HINT TOOL (×1)</div>
+        <div class="hc-text">One nudge per mission. Won't give the answer — just points you in the right direction.</div>
+      </div>
+      <div class="howto-card">
+        <div class="hc-icon">🛡</div>
+        <div class="hc-title">PUBLIC TRUST SHIELD</div>
+        <div class="hc-text">Start with 10. Wrong calls cost 1. Timeouts cost 1. Perfect missions restore 1. Zero = mission fail.</div>
+      </div>
+      <div class="howto-card">
+        <div class="hc-icon">🏆</div>
+        <div class="hc-title">RANK SYSTEM</div>
+        <div class="hc-text">Earn 20 XP per correct answer. Progress: Intern → Junior → Senior → Lead → Director.</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="show('missions')" style="max-width:280px">▶ CHOOSE MISSION</button>
+  </div>
+
+  <!-- ── MISSIONS ── -->
+  <div class="screen" id="missions">
+    <div class="screen-hdr">
+      <button class="back-link" onclick="show('menu')">← BACK</button>
+      <div class="screen-hdr-title">MISSION SELECT</div>
+    </div>
+    <div class="section-title">Available Operations</div>
+    <div class="mission-list" id="mlist"></div>
+    <button class="btn btn-ghost btn-sm" onclick="show('menu')" style="align-self:flex-start">← BACK TO BASE</button>
+  </div>
+
+  <!-- ── GAME ── -->
+  <div class="screen" id="game">
+    <div class="game-topbar">
+      <button class="btn btn-ghost btn-sm" onclick="exitGame()" style="padding:5px 10px;letter-spacing:0">✕</button>
+      <div class="gtb-mission" id="gtb-title">MISSION</div>
+      <div class="hud-pill shield-pill" id="shield-pill">🛡 <span class="hud-val" id="h-shield">10</span></div>
+      <div class="hud-pill">SCR <span class="hud-val" id="h-score">0</span></div>
+    </div>
+    <div class="timer-wrap"><div class="timer-fill" id="timer-fill"></div></div>
+    <div class="game-body">
+      <div class="q-progress">
+        <div class="q-dots" id="q-dots"></div>
+        <div class="q-counter" id="q-counter">1 / 6</div>
+      </div>
+      <div class="artefact">
+        <div class="artefact-header">
+          <span class="art-type" id="art-type-badge">EMAIL</span>
+          <span class="art-from" id="art-from"></span>
+          <span class="art-timer" id="art-timer">30</span>
+        </div>
+        <div class="artefact-body" id="art-body"></div>
+      </div>
+      <div class="reveal-box" id="reveal-box">
+        <span class="reveal-label" id="reveal-label">INSPECT DATA</span>
+        <span id="reveal-text"></span>
+      </div>
+      <div class="tools-row">
+        <button class="tool-btn" id="btn-inspect" onclick="useInspect()">
+          🔍 INSPECT <span class="count" id="inspect-ct">2</span>
+        </button>
+        <button class="tool-btn" id="btn-hint" onclick="useHint()">
+          💡 HINT <span class="count" id="hint-ct">1</span>
+        </button>
+      </div>
+      <div class="choices" id="choices"></div>
+      <div class="feedback-box" id="feedback">
+        <span class="feedback-label" id="fb-label">VERDICT</span>
+        <span id="fb-text"></span>
+      </div>
+      <div class="next-row">
+        <button class="btn btn-ghost btn-sm" id="next-btn" onclick="nextQ()" style="display:none">NEXT →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DEBRIEF ── -->
+  <div class="screen" id="debrief">
+    <div class="screen-hdr">
+      <div class="screen-hdr-title">MISSION DEBRIEF</div>
+    </div>
+    <div class="debrief-hero">
+      <div class="db-label" id="db-label">MISSION COMPLETE</div>
+      <div class="db-score" id="db-score">0</div>
+      <div class="db-mission" id="db-mission">Score</div>
+      <div class="db-rank" id="db-rank">⭐ INTERN</div>
+    </div>
+    <div class="results-section">
+      <div class="section-title">Round Results</div>
+      <div id="result-list"></div>
+    </div>
+    <div class="xp-section">
+      <div class="xp-header">
+        <span id="xp-cur-lbl">XP Progress</span>
+        <span id="xp-next-lbl">Next rank</span>
+      </div>
+      <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
+    </div>
+    <div class="debrief-actions">
+      <button class="btn btn-ghost" onclick="show('missions')">MORE MISSIONS</button>
+      <button class="btn btn-primary" id="replay-btn">▶ PLAY AGAIN</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── DATA ───
+const RANKS = [
+  {name:'INTERN', xp:0},
+  {name:'JUNIOR ANALYST', xp:250},
+  {name:'SENIOR ANALYST', xp:600},
+  {name:'LEAD ANALYST', xp:1100},
+  {name:'DIRECTOR', xp:2000}
+];
+
+const MISSIONS = [
+  {id:'phishing', icon:'📧', title:'Phishing Patrol', desc:'Identify fake emails disguised as trusted brands.', tag:'BEGINNER', qs:[0,1,2,3,4,5]},
+  {id:'social', icon:'💬', title:'Social Engineering', desc:'Spot manipulation via texts, DMs and fake personas.', tag:'BEGINNER', qs:[6,7,8,9,10,11]},
+  {id:'password', icon:'🔐', title:'Password & Logins', desc:'Assess login pages, credential requests and data breaches.', tag:'INTERMEDIATE', qs:[12,13,14,15,16,17]},
+  {id:'privacy', icon:'👁', title:'Online Privacy', desc:'Evaluate app permissions, data harvesting and tracking.', tag:'INTERMEDIATE', qs:[18,19,20,21,22,23]},
+  {id:'bullying', icon:'🛡', title:'Cyberbullying & Safety', desc:'Recognise harmful online behaviour and how to respond.', tag:'ADVANCED', qs:[24,25,26,27,28,29]}
+];
+
+const Q = [
+  // ── PHISHING (0-5) ──
+  {type:'EMAIL', cls:'email',
+   from:'support@paypa1.com',
+   body:'Subject: URGENT — Your account has been limited!\n\nDear Customer,\n\nYour PayPal account access has been restricted due\nto suspicious activity on your account.\n\nClick the link below to verify your identity within\n24 hours or your funds will be permanently frozen.\n\n[ Verify My Account Now ]',
+   inspect:'SENDER ANALYSIS:\n  Domain: paypa1.com (number "1" — NOT paypal.com)\n  IP Origin: 185.220.xx.xx (Eastern Europe)\n  Link target: http://paypa1-verify.ru/login\n  SPF check: FAIL',
+   hint:'Look very carefully at every character in the sender email address.',
+   choices:['Mark as THREAT — phishing email','Mark as SAFE — legitimate PayPal','Escalate for senior review','Low priority — ignore it'],
+   correct:0,
+   feedback:'"paypa1.com" uses the number 1 instead of the letter l — a classic homoglyph attack. The link leads to a .ru domain, not paypal.com. Never click links in unexpected account-restriction emails; go directly to paypal.com instead.'},
+
+  {type:'EMAIL', cls:'email',
+   from:'noreply@amazon.co.uk',
+   body:'Subject: Your Amazon order #205-3847291 has shipped!\n\nHello Alex,\n\nGreat news! Your order of "Sony WH-1000XM5 Headphones"\nhas been dispatched and is expected to arrive\nThursday 15 May by 9pm.\n\n[ Track Your Parcel ]   [ View Order Details ]',
+   inspect:'SENDER ANALYSIS:\n  Domain: amazon.co.uk — verified, legitimate\n  DKIM: PASS  SPF: PASS  DMARC: PASS\n  Link target: https://www.amazon.co.uk/orders/205-3847291\n  No credential requests detected.',
+   hint:'Does this email ask you for anything — money, a password, personal details?',
+   choices:['Mark as THREAT — phishing','Mark as SAFE — legitimate email','Delete without clicking links','Escalate for verification'],
+   correct:1,
+   feedback:'This is a genuine Amazon dispatch email. Sender domain verified, DKIM/SPF pass, specific order number, no credentials requested, and link goes to real amazon.co.uk. Recognising safe messages is just as important as spotting threats.'},
+
+  {type:'EMAIL', cls:'email',
+   from:'security@micros0ft-support.com',
+   body:'Subject: Your Microsoft account will be deactivated\n\nDear User,\n\nOur security system has detected unusual sign-in\nattempts on your Microsoft account.\n\nYou must confirm your identity in the next 2 HOURS\nto avoid permanent account suspension.\n\n[ Confirm Identity Now — URGENT ]',
+   inspect:'SENDER ANALYSIS:\n  Domain: micros0ft-support.com (zero, not letter o)\n  Registered: 4 days ago in Belize\n  Link target: http://ms-confirm.xyz/login\n  NOTE: Microsoft NEVER sends deactivation ultimatums via email.',
+   hint:'Is "micros0ft-support.com" actually Microsoft\'s domain?',
+   choices:['Mark as THREAT — phishing','Confirm identity via the link','Mark as SAFE — Microsoft sent it','Ignore — account warnings are normal'],
+   correct:0,
+   feedback:'"micros0ft-support.com" substitutes zero for the letter o. Microsoft\'s real domain is microsoft.com. The 2-hour pressure and "permanent suspension" threat are classic urgency tactics. Microsoft never sends deactivation ultimatums via email.'},
+
+  {type:'EMAIL', cls:'email',
+   from:'billing@netflix-account-update.net',
+   body:'Subject: Action required — payment failed\n\nHi there,\n\nWe were unable to process your monthly Netflix\npayment. To continue enjoying Netflix without\ninterruption, please update your billing information.\n\nIf not updated within 48 hours, your account\nwill be suspended.\n\n[ Update Payment Details ]',
+   inspect:'SENDER ANALYSIS:\n  Domain: netflix-account-update.net (NOT netflix.com)\n  Registered: 12 days ago\n  Link target: http://netflix-billing.info/card-update\n  All Netflix emails originate from @netflix.com ONLY.',
+   hint:'Where do official Netflix emails come from? Is this the right domain?',
+   choices:['Update payment via the link','Mark as THREAT — phishing','Mark as SAFE — Netflix billing emails are normal','Forward to Netflix support'],
+   correct:1,
+   feedback:'All genuine Netflix emails come from @netflix.com only — never from "netflix-account-update.net". Payment-failure emails are one of the most common phishing lures because people panic. Always navigate directly to netflix.com rather than clicking email links.'},
+
+  {type:'EMAIL', cls:'email',
+   from:'no-reply@gov.uk-taxrefund.co',
+   body:'Subject: HMRC — You are owed a tax refund of £284.50\n\nDear Taxpayer,\n\nFollowing our annual review, HMRC has determined\nyou are eligible for a tax refund of £284.50.\n\nPlease complete the secure form within 5 days\nto claim your refund to your bank account.\n\n[ Claim Your Refund Now ]',
+   inspect:'DOMAIN ANALYSIS:\n  Full domain: gov.uk-taxrefund.co\n  Real government suffix: .gov.uk\n  "gov.uk" here is a SUBDOMAIN of "taxrefund.co"\n  HMRC never emails links to claim refunds — they use post only.',
+   hint:'Real UK government websites end in .gov.uk — is this email actually from .gov.uk?',
+   choices:['Claim the refund via the link','Mark as THREAT — HMRC phishing','Mark as SAFE — it\'s a government email','Report to Citizens Advice only'],
+   correct:1,
+   feedback:'"gov.uk-taxrefund.co" is NOT a government domain. The real domain is "taxrefund.co" — "gov.uk" is just a subdomain prefix designed to deceive. Legitimate UK government URLs end in .gov.uk (e.g. hmrc.gov.uk). HMRC never emails refund links — they use post.'},
+
+  {type:'EMAIL', cls:'email',
+   from:'hr@globalcorp-recruitment.com',
+   body:'Subject: Job offer — remote position £45,000 p/a\n\nDear Applicant,\n\nCongratulations! GlobalCorp Ltd is pleased to offer\nyou a remote Customer Relations role at £45,000/year.\n\nNo interview required — we saw your profile online.\n\nTo proceed, please reply with your full name,\ndate of birth, National Insurance number,\nand bank sort code & account number.',
+   inspect:'SENDER ANALYSIS:\n  Domain: globalcorp-recruitment.com — registered 3 days ago\n  No company website found at globalcorp.com\n  Requesting NI + bank details before any interview\n  = classic advance-fee / identity theft recruitment scam.',
+   hint:'Would any legitimate employer ask for your bank details and NI number before an interview?',
+   choices:['Reply with the requested details','Mark as THREAT — job scam','Mark as SAFE — good salary offer','Check LinkedIn for the company first'],
+   correct:1,
+   feedback:'No legitimate employer asks for your National Insurance number and bank account details before an interview. The domain was registered 3 days ago with no real company website. This is an identity theft and advance-fee fraud combination — one of the fastest-growing scam types in the UK.'},
+
+  // ── SOCIAL ENGINEERING (6-11) ──
+  {type:'SMS', cls:'sms',
+   from:'+44 7700 900421 (not in contacts)',
+   body:'Hi, it\'s Mum 😊\n\nDropped my phone in the sink earlier - complete\nwrite-off! Using my friend Sandra\'s number.\n\nCan you send £80 urgently? I need to get\nan Uber home, my card isn\'t working either.\n\nSort: 40-47-82  Acc: 31628491\n\nWill pay you back tonight I promise xx',
+   inspect:'NUMBER ANALYSIS:\n  Not saved in contacts\n  No previous messages from this number\n  Bank transfer to stranger via SMS = major fraud signal\n  "Hi Mum" scam reported 97,000+ times in UK (2023)\n  Correct action: call your mum\'s real number to verify.',
+   hint:'How can you check it\'s really your mum without trusting this message?',
+   choices:['Send the £80 to help Mum','Mark as THREAT — "Hi Mum" scam','Call this number back to verify','Reply asking for a photo as proof'],
+   correct:1,
+   feedback:'This is the "Hi Mum" scam — one of the UK\'s most reported frauds. Scammers impersonate family members claiming a broken phone. Always call your family member on their real, known number before sending any money. Never transfer funds based solely on an unexpected text, even from an apparent relative.'},
+
+  {type:'DM', cls:'dm',
+   from:'@xX_GiVeAwAy_King_Xx (Discord)',
+   body:'Heyyy!! 👀 Saw you in the gaming server!\n\nI\'m running an OFFICIAL partnered giveaway —\nselected users get £500 Steam credit each!\n\nYou\'ve been randomly chosen 🎉🎉\n\nAll I need to verify your account is your\nSteam username AND your password.\n\nDM me now — only 3 spots left!!',
+   inspect:'ACCOUNT ANALYSIS:\n  @xX_GiVeAwAy_King_Xx — created 8 days ago\n  0 posts, 2 followers, no verified badge\n  Not affiliated with Steam or any platform\n  Legitimate giveaways NEVER require your password\n  Password = full account access for attacker.',
+   hint:'Would any real giveaway ever need your password?',
+   choices:['Share username and password','Mark as THREAT — credential harvesting','Share username only — that\'s safe','Ask to see the official partnership proof'],
+   correct:1,
+   feedback:'No legitimate giveaway ever needs your password. This is credential harvesting — your login gives the attacker complete control of your account, which they can use to scam your friends list. Real giveaways go through verified official channels. The fake urgency ("only 3 spots left") is a pressure tactic.'},
+
+  {type:'SMS', cls:'sms',
+   from:'ROYAL MAIL',
+   body:'Royal Mail: Your parcel (GB931047820) could\nnot be delivered as nobody was home.\n\nA redelivery fee of £2.99 is required to\nreschedule. Pay now to avoid return to sender:\n\nroyalmail-redeliver.com/pay',
+   inspect:'LINK ANALYSIS:\n  Displayed: royalmail-redeliver.com\n  Real Royal Mail domain: royalmail.com ONLY\n  Royal Mail NEVER collects fees via SMS links\n  This is "smishing" (SMS phishing)\n  £2.99 is deliberately small to seem trivial.',
+   hint:'Check the link domain — is it the official Royal Mail website?',
+   choices:['Pay the £2.99 and rearrange','Mark as THREAT — smishing','Mark as SAFE — Royal Mail do charge redelivery','Ignore it — parcel will wait'],
+   correct:1,
+   feedback:'This is smishing (SMS phishing). The link "royalmail-redeliver.com" is not "royalmail.com". Royal Mail never requests payment via SMS links. The small fee (£2.99) is deliberate — it seems trivial but is designed to capture your full card details. Rearrange deliveries only at royalmail.com directly.'},
+
+  {type:'DM', cls:'dm',
+   from:'@TechSupportTeam (Twitter/X DM)',
+   body:'Hi there! Our system flagged unusual activity\non your account. Our support team is here to help!\n\nTo verify your identity and restore full\naccess, please send us your 6-digit\nverification code that was just sent to\nyour phone.\n\nThis is a standard security check 😊',
+   inspect:'ACCOUNT ANALYSIS:\n  @TechSupportTeam — not a verified platform account\n  Platforms NEVER ask for verification codes via DM\n  A 6-digit code IS a one-time login password\n  Sharing it = instant account takeover\n  This is a social engineering SIM/account swap attack.',
+   hint:'What does a verification code actually do — and why would support staff need it?',
+   choices:['Send the verification code','Mark as THREAT — account takeover attempt','Mark as SAFE — tech support helps this way','Ask what specific activity was flagged'],
+   correct:1,
+   feedback:'A verification code is your one-time login credential. Sharing it gives the attacker instant, complete access to your account in seconds. No legitimate platform ever asks for your verification code via DM. This is a social engineering attack designed to bypass two-factor authentication.'},
+
+  {type:'EMAIL', cls:'email',
+   from:'c.e.o@globalcomp-group.com',
+   body:'Subject: Confidential — urgent payment required\n\nHi,\n\nI\'m stuck in a board meeting and can\'t call.\nNeed you to process an urgent wire transfer\nof £12,400 to a new supplier TODAY.\n\nVery time-sensitive — please don\'t discuss\nwith anyone in the office before it\'s done.\n\nThanks,\nDavid Chen\nChief Executive Officer',
+   inspect:'SENDER ANALYSIS:\n  Domain: globalcomp-group.com (note: "globalcomp" not "globalcorp")\n  Registered: 6 days ago\n  No prior email chain exists\n  "Don\'t discuss with anyone" — major red flag\n  CEO name matches real CEO: social engineering confirmed.',
+   hint:'Why would a real CEO instruct you to NOT discuss an urgent payment with anyone?',
+   choices:['Process the transfer — CEO asked','Mark as THREAT — CEO fraud / BEC','Reply to confirm details first','Call the CEO\'s mobile to verify'],
+   correct:1,
+   feedback:'This is Business Email Compromise (BEC) — CEO fraud. Signs: slight domain variation (globalcomp vs globalcorp), urgency, secrecy instruction, no prior email chain. BEC costs UK businesses over £140m annually. Always verify large financial requests via a known phone number — never by replying to the same email.'},
+
+  {type:'DM', cls:'dm',
+   from:'GameModerator#0042 (Discord)',
+   body:'Hey! You\'ve been selected for our exclusive\nBETA TESTER programme for our upcoming game!\n\nWe chose 50 people from this server based\non your activity. 🎮\n\nTo activate your beta access, just download\nand run this small verification tool:\n\nbeta-launcher-setup.exe  [ Download ]\n\nInstall it and you\'re in!',
+   inspect:'FILE ANALYSIS:\n  beta-launcher-setup.exe — unverified origin\n  GameModerator#0042 has no MOD tag (faked account)\n  Legitimate beta programmes use platform stores\n  (Steam, Epic, TestFlight) — never random .exe files\n  .exe from strangers = likely RAT or keylogger.',
+   hint:'Should you ever run an .exe file sent by a stranger in a private message?',
+   choices:['Download and run — sounds exciting','Mark as THREAT — malware delivery','Mark as SAFE — it\'s just a game tool','Ask in the server if it\'s legitimate'],
+   correct:1,
+   feedback:'Never run .exe files sent via DM by strangers. This is a classic malware delivery technique — the file likely contains a Remote Access Trojan (RAT) or keylogger that gives attackers full control of your computer. Legitimate beta programmes use official platforms like Steam or Epic Games Store, never random Discord DMs.'},
+
+  // ── PASSWORD (12-17) ──
+  {type:'LOGIN PAGE', cls:'login',
+   from:'URL: https://www.google.com.sign-in-verify.net/login',
+   body:'[ Google logo ]\n\nSign in to continue\n────────────────────\nEmail or phone\n┌──────────────────────────────┐\n│                              │\n└──────────────────────────────┘\n\n[ Next ]\n\n🔒  Secure connection (HTTPS)',
+   inspect:'DOMAIN ANALYSIS:\n  Full URL: google.com.sign-in-verify.net\n  Actual domain: sign-in-verify.net\n  "google.com" is a SUBDOMAIN — not the main domain\n  HTTPS = encrypted connection, NOT site authenticity\n  Padlock does NOT mean the site is genuine.',
+   hint:'A padlock means the connection is encrypted — does it mean the site is who it claims to be?',
+   choices:['Log in — HTTPS padlock proves it\'s safe','Mark as THREAT — fake login page','Something looks odd — escalate','Search Google to find the real login'],
+   correct:1,
+   feedback:'HTTPS only means the data is encrypted in transit — it does NOT verify the website\'s identity. The real domain is "sign-in-verify.net": "google.com" appears before the first dot as a subdomain trick. Always check the rightmost part of the domain before the first slash. Real Google login: accounts.google.com.'},
+
+  {type:'ALERT', cls:'other',
+   from:'Internal IT Help Desk — Password Reset',
+   body:'Password Reset Confirmation\n────────────────────────────\nYour temporary password has been set:\n\n    TempPass2024!\n\nPlease log in using this password and\nchange it immediately in your settings.\n\nIMPORTANT: Our IT team may contact you\nto ask for this temporary password in\norder to verify your identity remotely.',
+   inspect:'SECURITY ANALYSIS:\n  Legitimate IT teams NEVER ask for your password\n  Real password resets use one-time LINKS — not readable passwords\n  Sharing passwords (even temporary) violates security policy\n  If IT asks for your password = social engineering or policy breach.',
+   hint:'Should any IT team member ever need to know your actual password?',
+   choices:['Share the password if IT calls and asks','Mark as SUSPICIOUS — IT shouldn\'t need passwords','Change it immediately and never share it','Use TempPass2024! as your permanent password'],
+   correct:1,
+   feedback:'No legitimate IT team ever needs to ask for your password — including temporary ones. Passwords are personal and should never be shared. Real IT resets use a one-time secure link, not a readable password displayed in an email. If anyone asks for your password, it is either a social engineering attack or a serious policy violation to report.'},
+
+  {type:'NOTIFICATION', cls:'other',
+   from:'HaveIBeenPwned.com — Breach Alert',
+   body:'DATA BREACH ALERT\n─────────────────────────────────\nyour.email@gmail.com was found in the\n"MegaLeaks 2024" breach (142M accounts).\n\nExposed data:\n  • Email address\n  • Password (MD5 hashed)\n  • Date of birth\n  • Phone number\n\nAccounts sharing this password:\n  → Netflix   → Spotify   → Online banking',
+   inspect:'BREACH CONTEXT:\n  haveibeenpwned.com — legitimate, run by Troy Hunt\n  MD5 hashed passwords CAN be cracked if weak\n  Password reuse = one breach compromises ALL accounts\n  "Credential stuffing" — attackers try leaked passwords\n  on every major site automatically.',
+   hint:'If you use the same password on multiple sites, what does one breach mean for all of them?',
+   choices:['Change only the breached site\'s password','Change ALL accounts using that same password','Ignore — hashed passwords are safe','Delete affected accounts'],
+   correct:1,
+   feedback:'Password reuse is one of the most dangerous online habits. Attackers use leaked credentials in "credential stuffing" attacks — automatically trying them on hundreds of sites. Change the password on EVERY account that used it, and use a unique password for each site going forward. A password manager makes this easy.'},
+
+  {type:'WEBSITE', cls:'login',
+   from:'passwordstrengthtest.com — Free Tool',
+   body:'🔐  Test Your Password Strength!\n────────────────────────────────────\nFind out how long it would take a hacker\nto crack your password:\n\n┌────────────────────────────────────┐\n│  Enter your real password here...  │\n└────────────────────────────────────┘\n\n[ Check My Password ]\n\n"We never store or log passwords — promise!"',
+   inspect:'TECHNICAL ANALYSIS:\n  All form inputs transmitted to external server\n  No independent security audit found\n  "We don\'t store" claims are unverifiable\n  Entering real passwords into third-party sites\n  is never safe — regardless of promises.',
+   hint:'What would actually happen to your password when typed into a stranger\'s website?',
+   choices:['Enter your password — it\'s educational','Mark as RISKY — never enter real passwords here','Mark as SAFE — they promised not to store it','Enter a slightly modified version of your password'],
+   correct:1,
+   feedback:'Never enter real passwords into third-party websites regardless of their promises — you cannot verify their data handling. Even a "modified version" is risky if it follows your pattern. Test password strength conceptually: use 12+ characters, mixed case, numbers, and symbols. Use a reputable password manager (Bitwarden, 1Password) to generate and store unique passwords.'},
+
+  {type:'APP SCREEN', cls:'login',
+   from:'Banking app — Choose a new PIN',
+   body:'Security Setup\n────────────────────────────\nPlease select your new 6-digit banking PIN.\n\nAvoid easy-to-guess patterns. Which is\nthe strongest option for you?\n\nA)  1 2 3 4 5 6\nB)  Your birth year (e.g. 2001)\nC)  A random number (e.g. 847293)\nD)  Same PIN as your email account',
+   inspect:'PIN SECURITY ANALYSIS:\n  A) Sequential = first thing attackers try\n  B) Birth year = publicly available info\n  C) Random = hardest to guess, not tied to you\n  D) Reuse = one compromise = all compromised\n  Recommendation: unique random PIN per account.',
+   hint:'Which PIN would be hardest for someone who knows you — or a computer — to guess?',
+   choices:['A) 123456 — easy to remember','B) Birth year — personal and memorable','C) Random 6-digit number','D) Same as email — convenient'],
+   correct:2,
+   feedback:'A random, unique 6-digit number (C) is the strongest choice. Sequential numbers (123456) are tried first by every cracking tool. Birth years are often public information (social media, school records). Reusing PINs across accounts means one compromise unlocks everything. Use a password manager to store PINs you struggle to remember.'},
+
+  {type:'EMAIL', cls:'email',
+   from:'security@linkedin.com',
+   body:'Subject: New sign-in to your LinkedIn account\n\nHi Jamie,\n\nWe noticed a sign-in to your LinkedIn account:\n\n  Location:  Lagos, Nigeria\n  Device:    Windows 11 PC\n  Browser:   Chrome\n  Time:      03:14 AM GMT today\n\nIf this was you, no action is needed.\nIf not, secure your account now:\n\n[ Review Activity ]',
+   inspect:'SENDER ANALYSIS:\n  Domain: linkedin.com — verified, legitimate\n  DKIM: PASS  SPF: PASS\n  Link target: linkedin.com/psettings/security\n  This is a real LinkedIn security alert format.\n  A 3am login from Nigeria when you\'re in the UK\n  is a strong indicator of compromise.',
+   hint:'Is this email asking for your password, or just alerting you to activity?',
+   choices:['Ignore — security alerts are usually spam','Mark as SAFE — act on it if you didn\'t log in from there','Mark as THREAT — it\'s phishing','Click Review Activity to check'],
+   correct:1,
+   feedback:'This is a genuine LinkedIn security alert — correct domain, DKIM/SPF pass, link goes to linkedin.com. If you did not sign in from Nigeria at 3am, act immediately: go DIRECTLY to linkedin.com (not via the email link) and change your password, then review active sessions. Real security alerts require your attention — dismissing them leaves you compromised.'},
+
+  // ── PRIVACY (18-23) ──
+  {type:'APP INSTALL', cls:'other',
+   from:'FlashLight Pro — Google Play Store',
+   body:'App permissions required:\n\n  ✓ Camera\n  ✓ Microphone\n  ✓ Contacts (read & sync)\n  ✓ Location — Always On\n  ✓ Read SMS messages\n  ✓ Phone call history\n  ✓ Storage (read/write)\n\n[ Accept All & Install ]       [ Cancel ]',
+   inspect:'PERMISSION ANALYSIS:\n  Torch app requires: Camera ONLY (to control LED flash)\n  Microphone: no torch function requires this\n  Contacts / SMS / Call history: no torch function requires this\n  "Always On" location: no torch function requires this\n  Excessive permissions = data harvesting app.',
+   hint:'What does a torch app actually need to function? Look at each permission.',
+   choices:['Accept all — it\'s just a torch app','Mark as SUSPICIOUS — excessive permissions','Accept camera only, deny the rest in settings','Report to Google Play'],
+   correct:1,
+   feedback:'A torch app only needs camera access to control the flash LED. Requesting microphone, contacts, SMS, call history, and Always On location is data harvesting. This data is sold to advertisers or used for identity profiling. Deny all non-essential permissions in your phone settings, or find a reputable torch app with minimal permissions.'},
+
+  {type:'POPUP', cls:'other',
+   from:'dailynews.co.uk — Cookie consent',
+   body:'We value your privacy!\n────────────────────────────────────\nWe and our 247 partners use cookies\nand tracking technologies to improve\nyour experience and show personalised\nadvertising.\n\n[ ✓ ACCEPT ALL COOKIES ]\n\n  (Manage preferences — hidden in small\n   grey text at the very bottom)',
+   inspect:'CONSENT ANALYSIS:\n  "Accept All" = consent to 247 ad-tracking partners\n  Partners build cross-web profile of your behaviour\n  "Manage preferences" is deliberately hard to find\n  Under UK GDPR you have the RIGHT to refuse non-essential tracking\n  Only "strictly necessary" cookies are required for the site.',
+   hint:'What is the actual difference between "Accept All" and the hidden "Manage preferences"?',
+   choices:['Accept all — cookies are harmless','Click "Manage preferences" and decline non-essential','Close the browser tab','Mark as THREAT — block the site'],
+   correct:1,
+   feedback:'"Accept All" can mean consenting to hundreds of advertising trackers building a detailed profile of your web browsing habits. The deliberately hidden "Manage preferences" option lets you accept only strictly necessary cookies. Under UK GDPR you have the right to refuse non-essential tracking. Websites must make refusal as easy as acceptance — if they don\'t, report to the ICO.'},
+
+  {type:'APP UPDATE', cls:'other',
+   from:'FunQuiz App — Updated Terms of Service',
+   body:'New Terms of Service — Please Review\n────────────────────────────────────\nBy continuing to use FunQuiz, you agree:\n\n• Share gameplay & behavioural data\n  with our advertising partners\n• Allow personalised advertising\n  based on your profile\n• Grant access to your contact list\n• Share your precise location with\n  our analytics partners\n\n[ Agree & Continue ]     [ Delete Account ]',
+   inspect:'TERMS ANALYSIS:\n  Contact list access = all your contacts\' details shared\n  without their consent — may breach THEIR privacy\n  "Behavioural data" = detailed usage profiling\n  Precise location = tracking your physical movements\n  No "partial agree" option deliberately offered.',
+   hint:'Who else is affected when an app gains access to your contact list — not just you?',
+   choices:['Agree — terms are always like this','Agree reluctantly — no real choice','Consider deleting — terms are invasive','Agree then revoke permissions in phone settings'],
+   correct:3,
+   feedback:'If you must keep the app, agree but immediately go to phone Settings → Privacy and revoke specific permissions (especially contacts and precise location). Contact list access shares all your contacts\' details without their knowledge or consent — affecting people beyond just you. However, weigh whether the app is worth these terms. Deleting is always a valid choice.'},
+
+  {type:'QUIZ', cls:'other',
+   from:'"Which Hogwarts house are you?" — viral quiz',
+   body:'Almost done! Just confirm your details\nto get your personalised result:\n\n  Full name:              ____________\n  Date of birth:          ____________\n  Current city:           ____________\n  Mother\'s maiden name:   ____________\n  Primary school name:    ____________\n\n[ Reveal My Result! ] 🎉',
+   inspect:'DATA ANALYSIS:\n  Mother\'s maiden name = common bank security question\n  Primary school name = common bank security question\n  Name + DOB + city = identity verification combo\n  Combined: sufficient for account recovery bypass\n  and identity fraud. Virality = maximum data harvest.',
+   hint:'What are "mother\'s maiden name" and "primary school name" commonly used for online?',
+   choices:['Fill it in — it\'s just a fun quiz','Mark as SUSPICIOUS — data harvesting','Fill in name and city only','Share it — the quiz result is worth it'],
+   correct:1,
+   feedback:'This is a data harvesting quiz. "Mother\'s maiden name" and "primary school" are classic bank and account security questions. Combined with your name, DOB, and location, this data enables identity fraud and account recovery bypass. These quizzes spread virally on social media precisely because people trust casual content — that\'s the exploit.'},
+
+  {type:'SETTINGS', cls:'other',
+   from:'Smartphone — Location permissions review',
+   body:'Location permissions currently set:\n\n  Maps (Google)      Always\n  Weather (BBC)      Always\n  Shopping (ASOS)    Always\n  Fitness tracker    While using app\n  Local news app     Always\n  Instagram          Always\n  Deliveroo          Always',
+   inspect:'PERMISSION AUDIT:\n  Maps "Always" = justified for navigation\n  Weather "Always" = "While using" sufficient\n  Shopping "Always" = advertising location profile\n  News/Social/Delivery "Always" = continuous location tracking\n    for ad targeting even when apps are closed\n  Recommendation: "While Using" for all except Maps.',
+   hint:'Which apps genuinely need to know your location when you\'re not actively using them?',
+   choices:['Keep all Always — it\'s convenient','Set all except Maps to "While Using" or Off','Set all to Off — maximum privacy','This is fine — location is basic data'],
+   correct:1,
+   feedback:'"Always" location means an app tracks your physical movements 24 hours a day, even while you sleep. Only navigation apps (Maps) legitimately need this. Shopping, news, and social media apps use "Always" to build detailed profiles of where you live, work, shop, and go — sold to advertisers. "While Using" is the right setting for most apps.'},
+
+  {type:'PROFILE REVIEW', cls:'other',
+   from:'Your Instagram — public profile audit',
+   body:'Your profile is PUBLIC and shows:\n\n  Display name:    Jamie Lee Thornton\n  Bio:             Year 11 @ Northgate Academy 🏫\n  Profile photo:   School uniform, front gate visible\n  Post locations:  Tagged on every post\n                   (home, school, shops, gym)\n  Phone number:    Visible to all followers\n  Followers:       847  |  Following: 1,204',
+   inspect:'EXPOSURE ANALYSIS:\n  Full name + school + uniform photo + phone\n  = enough for a stranger to locate and contact you\n  Daily location tags reveal exact routine\n  847 followers — you cannot know all 1,204 you follow\n  This profile exposes your identity, location, and schedule.',
+   hint:'How much of this information would be useful to someone with bad intentions?',
+   choices:['This is fine — social media is meant to be public','This profile is overexposed — reduce visibility significantly','Remove school name only and keep the rest','Make it private but keep all the same information'],
+   correct:1,
+   feedback:'This profile gives a stranger your full name, school, age group, daily locations, appearance in uniform, and a phone number — everything needed to contact, locate, or impersonate you. Recommendations: set to private, use first name only, remove location tags from individual posts, never display your phone number publicly on social media.'},
+
+  // ── CYBERBULLYING (24-29) ──
+  {type:'SCREENSHOT', cls:'other',
+   from:'WhatsApp — group chat screenshot shared with you',
+   body:'"Year 11 Chat" group (47 members)\n────────────────────────────────────\nJordan:   lol did you all see Morgan\'s photo??\nAshley:   LMAOO sharing it everywhere 😂\nCasey:    Morgan is so cringe honestly\nJordan:   someone add her so she can see\n           what everyone thinks haha\n\n[Morgan has been added to the chat]\nMorgan:   ...why am I in here',
+   inspect:'BEHAVIOUR ANALYSIS:\n  Coordinated humiliation — discussing to embarrass\n  Adding Morgan after mocking = deliberate cruelty\n  "Sharing everywhere" = digital permanence risk\n  This meets the legal definition of cyberbullying\n  Screenshots can be used as evidence when reporting.',
+   hint:'How would Morgan feel being added to a chat where people were just mocking her?',
+   choices:['Join in — it\'s just group banter','Report the chat and don\'t engage','React with a laugh — not really joining in','Leave quietly without reporting'],
+   correct:1,
+   feedback:'This is coordinated cyberbullying — discussing someone to humiliate them, then deliberately including them. Reacting with a laugh emoji is passive participation and encourages continuation. Correct actions: do not engage, report the chat to the platform, and if you know Morgan, check in with her privately. Screenshots are evidence when making a formal report.'},
+
+  {type:'POST', cls:'other',
+   from:'Anonymous school forum post',
+   body:'"Who is the ugliest person in Year 10?"\n\n[ VOTE NOW — anonymous results ]\n\nCurrent results (63 votes so far):\n\n  1st: [Student name]  — 41 votes (65%)\n  2nd: [Student name]  — 14 votes (22%)\n  3rd: [Student name]  —  8 votes (13%)\n\nPoll closes in 2 hours — share to vote!',
+   inspect:'LEGAL ANALYSIS:\n  Anonymous polls targeting appearance = harassment\n  Likely violates platform terms of service\n  May breach UK Online Safety Act 2023\n  School cyberbullying policy almost certainly applies\n  Named students face serious psychological harm.',
+   hint:'What is the real-world impact on the specific person named in first place?',
+   choices:['Vote — it\'s anonymous so no harm done','Report to the platform and tell a trusted adult','Share it — the results are surprising','Ignore it — it\'s just a silly poll'],
+   correct:1,
+   feedback:'Appearance polls targeting named individuals cause serious psychological harm — "anonymous" doesn\'t reduce the impact on the person named. This likely violates the platform\'s terms of service and the UK Online Safety Act 2023. Report to the platform and tell a teacher or trusted adult. Under the OSA, platforms must act quickly on reported harmful content.'},
+
+  {type:'MESSAGE', cls:'sms',
+   from:'Unknown — direct message',
+   body:'I know who you are and exactly where\nyou go to school.\n\nSend me £100 or I will share the\npicture I have of you with every\nsingle person in your year group.\n\nYou have 24 hours to decide.\n\n[You have never sent this person photos]',
+   inspect:'THREAT ANALYSIS:\n  This is online blackmail / sextortion\n  Scammers often bluff — the "photo" may not exist\n  Paying NEVER stops demands — it proves you\'re a target\n  This is a criminal offence in the UK\n  Report to: CEOP (ceop.police.uk) or call 101\n  Tell a trusted adult. Do not pay.',
+   hint:'What typically happens after someone pays a blackmailer once?',
+   choices:['Pay the £100 to make it stop','Report to CEOP / police and tell a trusted adult','Ignore and block — it will stop on its own','Respond asking to see the photo first'],
+   correct:1,
+   feedback:'This is online blackmail (sextortion). NEVER pay — payment confirms you\'re a target and demands always escalate. The "photo" likely doesn\'t exist. Actions: screenshot the message as evidence, report to CEOP at ceop.police.uk, call 101, or speak to a trusted adult. If under 18: Childline 0800 1111 is free and confidential 24/7.'},
+
+  {type:'POST', cls:'other',
+   from:'Twitter/X — public post',
+   body:'@student_username:\n\n"Absolutely fuming — [Teacher\'s full name]\nat [School name] gave me an unfair\ndetention for literally NOTHING.\n\nSHE IS THE WORST TEACHER IN THE SCHOOL.\n\nEveryone tag her @ and leave a review\nso she knows how awful she is!!!!! 🤬"\n\n[Retweeted 52 times in 20 minutes]',
+   inspect:'LEGAL ANALYSIS:\n  Naming an individual + inciting mass contact\n  = coordinated harassment under UK law\n  Can cause career damage and serious distress\n  Even if frustration is justified, this action\n  crosses into harassment and may have legal consequences\n  Platform Terms of Service violation.',
+   hint:'What is the difference between venting to a friend and publicly naming someone and calling for a pile-on?',
+   choices:['Repost it — teacher behaviour deserves exposure','Don\'t engage — speak to the poster privately later','Like it but don\'t repost','Report it — this is harassment'],
+   correct:3,
+   feedback:'Publicly naming individuals and calling for mass contact constitutes harassment — regardless of whether the frustration is justified. This can seriously damage someone\'s career and mental health, and may carry legal consequences under the UK Harassment Act. Report to the platform. If you know the poster, explain privately that there are better ways to address unfair treatment (e.g. talking to the head of year).'},
+
+  {type:'MESSAGE', cls:'sms',
+   from:'Friend — WhatsApp',
+   body:'"Hey, I really need to tell you something\nbut you have to PROMISE not to tell anyone.\n\nI\'ve been getting horrible messages from\npeople in our year for about 3 weeks.\n\nI don\'t want to go to school anymore\nand I cry nearly every night about it.\n\nI\'m too embarrassed to tell my mum.\nI just needed someone to know."',
+   inspect:'WELLBEING INDICATORS:\n  School avoidance + nightly crying = serious distress\n  3 weeks duration = sustained, not a one-off\n  "Don\'t tell anyone" = shame response, not safety decision\n  Adult support is essential — peer support alone is insufficient\n  If safety is a concern, telling an adult is always right.',
+   hint:'Is keeping this completely secret actually in your friend\'s best interest right now?',
+   choices:['Promise to keep it secret — they trust you','Listen, support them, and gently encourage adult help','Tell their parents immediately without asking','Confront the bullies yourself on their behalf'],
+   correct:1,
+   feedback:'First: acknowledge their courage, listen, and make them feel heard — don\'t jump straight to solutions. Then gently explain that a trusted adult (school counsellor, parent, trusted teacher) needs to know, not to break their trust, but because they deserve real support that goes beyond what a friend can provide alone. If you are worried about their safety, telling a trusted adult is always right. Childline: 0800 1111 — free, 24/7, confidential.'},
+
+  {type:'SCENARIO', cls:'other',
+   from:'Group project — school situation',
+   body:'Group project situation:\n\nYour group member Priya hasn\'t responded\nto the group chat for 4 days.\n\nOther members post publicly online:\n  "Priya never does anything"\n  "Why is she even in our group"\n  "Someone tell her she\'s useless"\n\nYou notice Priya looks visibly upset\nand is avoiding everyone in class.',
+   inspect:'SITUATION ANALYSIS:\n  Public shaming for academic issues = cyberbullying\n  Priya\'s silence may signal personal difficulty\n  not laziness — sudden withdrawal is a wellbeing signal\n  Public pile-ons escalate quickly and cause real harm\n  Project issues and supporting Priya can both be addressed.',
+   hint:'Before judging Priya, what might explain why someone suddenly goes quiet in a group?',
+   choices:['Join the posts — the group is frustrated for good reason','Message Priya privately to check she\'s OK','Ask a teacher to remove Priya from the group','Tell the group to stop and suggest checking in with Priya first'],
+   correct:3,
+   feedback:'Public pile-ons about academic performance are cyberbullying regardless of the underlying frustration. The right move is to stop the public posts and suggest the group check in with Priya privately first — sudden withdrawal often signals something wrong in someone\'s life. Both the project concern and Priya\'s wellbeing can be addressed, but support comes first.'}
+];
+
+// ─── STATE ───
+let G = {
+  xp: 0, played: 0, correct: 0, best: 0,
+  done: [], currentMission: null,
+  qi: 0, score: 0, shield: 10,
+  inspects: 2, hints: 1,
+  answered: false, results: [],
+  timerVal: 30, timerInt: null
+};
+
+function save() {
+  try { localStorage.setItem('cg2', JSON.stringify({xp:G.xp,played:G.played,correct:G.correct,best:G.best,done:G.done})); } catch(e){}
+}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem('cg2')||'{}');
+    if(d.xp!==undefined) G.xp=d.xp;
+    if(d.played!==undefined) G.played=d.played;
+    if(d.correct!==undefined) G.correct=d.correct;
+    if(d.best!==undefined) G.best=d.best;
+    if(d.done) G.done=d.done;
+  } catch(e){}
+}
+
+function rank() {
+  for(let i=RANKS.length-1;i>=0;i--) if(G.xp>=RANKS[i].xp) return RANKS[i];
+  return RANKS[0];
+}
+function nextRank() {
+  const r=rank(); const i=RANKS.findIndex(x=>x.name===r.name);
+  return RANKS[i+1]||null;
+}
+
+function getAudioCtx() {
+  if(window.__cgAudioCtx) return window.__cgAudioCtx;
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if(!AudioContext) return null;
+  return window.__cgAudioCtx = new AudioContext();
+}
+
+function playTone(freq, duration=0.08, type='sine', volume=0.12) {
+  const ctx = getAudioCtx();
+  if(!ctx) return;
+  if(ctx.state === 'suspended') ctx.resume();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.value = volume;
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + duration);
+}
+
+function playSFX(name) {
+  const ctx = getAudioCtx();
+  if(!ctx) return;
+  if(ctx.state === 'suspended') ctx.resume();
+  switch(name) {
+    case 'select': playTone(880, 0.06, 'triangle', 0.12); break;
+    case 'start': playTone(520, 0.1, 'sine', 0.14); setTimeout(()=>playTone(660, 0.08, 'sine', 0.12), 100); break;
+    case 'correct': playTone(660, 0.12, 'sine', 0.16); setTimeout(()=>playTone(880, 0.1, 'sine', 0.14), 130); break;
+    case 'wrong': playTone(260, 0.15, 'square', 0.18); setTimeout(()=>playTone(200, 0.12, 'square', 0.14), 140); break;
+    case 'inspect': playTone(520, 0.08, 'triangle', 0.12); break;
+    case 'hint': playTone(440, 0.08, 'triangle', 0.12); break;
+    default: playTone(660, 0.05, 'sine', 0.1);
+  }
+}
+
+function startMusic() {
+  const ctx = getAudioCtx();
+  if(!ctx) return;
+  if(window.__cgMusicStarted) return;
+  window.__cgMusicStarted = true;
+  if(ctx.state === 'suspended') ctx.resume();
+
+  const master = ctx.createGain();
+  master.gain.value = 0.06;
+  master.connect(ctx.destination);
+
+  const bass = ctx.createOscillator();
+  bass.type = 'sawtooth';
+  bass.frequency.value = 55;
+  const bassGain = ctx.createGain();
+  bassGain.gain.value = 0.03;
+  bass.connect(bassGain);
+  bassGain.connect(master);
+
+  const tone = ctx.createOscillator();
+  tone.type = 'triangle';
+  tone.frequency.value = 110;
+  const toneGain = ctx.createGain();
+  toneGain.gain.value = 0.05;
+  tone.connect(toneGain);
+  toneGain.connect(master);
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 520;
+  toneGain.connect(filter);
+  filter.connect(master);
+
+  const trem = ctx.createOscillator();
+  trem.type = 'sine';
+  trem.frequency.value = 0.5;
+  const tremGain = ctx.createGain();
+  tremGain.gain.value = 0.04;
+  trem.connect(tremGain);
+  tremGain.connect(bassGain.gain);
+  tremGain.connect(toneGain.gain);
+
+  const noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const data = noiseBuffer.getChannelData(0);
+  for(let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.2;
+  const noise = ctx.createBufferSource();
+  noise.buffer = noiseBuffer;
+  noise.loop = true;
+  const noiseGain = ctx.createGain();
+  noiseGain.gain.value = 0.01;
+  noise.connect(noiseGain);
+  noiseGain.connect(master);
+
+  bass.start();
+  tone.start();
+  trem.start();
+  noise.start();
+
+  window.__cgMusicNodes = {bass, tone, trem, noise, master};
+}
+
+// ─── SCREEN NAV ───
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='menu') refreshMenu();
+  if(id==='missions') buildMissions();
+}
+
+function refreshMenu() {
+  document.getElementById('m-rank').textContent = rank().name;
+  document.getElementById('m-xp').textContent = G.xp;
+  document.getElementById('m-played').textContent = G.played;
+  document.getElementById('m-correct').textContent = G.correct;
+  document.getElementById('m-best').textContent = G.best>0?G.best:'—';
+}
+
+// ─── MISSIONS ───
+function buildMissions() {
+  const el = document.getElementById('mlist');
+  el.innerHTML = '';
+  MISSIONS.forEach(m => {
+    const done = G.done.includes(m.id);
+    const div = document.createElement('div');
+    div.className = 'mission-item' + (done?' done':'');
+    div.innerHTML = `
+      <div class="mi-icon">${m.icon}</div>
+      <div class="mi-info">
+        <div class="mi-title">${m.title}</div>
+        <div class="mi-desc">${m.desc}</div>
+      </div>
+      <div class="mi-meta">
+        <div class="mi-tag${done?' done-tag':''}">${done?'✓ DONE':m.tag}</div>
+        <div class="mi-qs">${m.qs.length} scenarios</div>
+      </div>`;
+    div.onclick = () => startMission(m);
+    el.appendChild(div);
+  });
+}
+
+// ─── GAME ───
+function startMission(m) {
+  G.currentMission = m;
+  G.qi = 0; G.score = 0; G.shield = 10;
+  G.inspects = 2; G.hints = 1;
+  G.answered = false; G.results = [];
+  document.getElementById('gtb-title').textContent = m.title.toUpperCase();
+  document.getElementById('replay-btn').onclick = () => startMission(m);
+  playSFX('start');
+  startMusic();
+  show('game');
+  loadQ();
+}
+
+function loadQ() {
+  clearInterval(G.timerInt);
+  const m = G.currentMission;
+  if(G.qi >= m.qs.length) { endMission(); return; }
+  const q = Q[m.qs[G.qi]];
+  G.answered = false;
+
+  // progress dots
+  const dots = document.getElementById('q-dots');
+  dots.innerHTML = '';
+  m.qs.forEach((_,i) => {
+    const d = document.createElement('div');
+    d.className = 'q-dot' + (i<G.qi?' done':i===G.qi?' current':'');
+    dots.appendChild(d);
+  });
+  document.getElementById('q-counter').textContent = (G.qi+1)+' / '+m.qs.length;
+
+  // HUD
+  document.getElementById('h-score').textContent = G.score;
+  setShieldHUD();
+
+  // artefact
+  const badge = document.getElementById('art-type-badge');
+  badge.textContent = q.type;
+  badge.className = 'art-type ' + q.cls;
+  document.getElementById('art-from').textContent = q.from;
+
+  const body = document.getElementById('art-body');
+  const suspicious = ['paypa1','micros0ft-support','billing-update.net','netflix-account-update','gov.uk-taxrefund','globalcomp-group','royalmail-redeliver','sign-in-verify.net'];
+  let html = q.body;
+  suspicious.forEach(s => {
+    html = html.split(s).join(`<span class="suspicious">${s}</span>`);
+  });
+  body.innerHTML = html;
+
+  // reset tools/feedback
+  document.getElementById('reveal-box').className = 'reveal-box';
+  document.getElementById('reveal-text').textContent = '';
+  document.getElementById('feedback').className = 'feedback-box';
+  document.getElementById('fb-text').textContent = '';
+  document.getElementById('next-btn').style.display = 'none';
+
+  // tool buttons
+  const bi = document.getElementById('btn-inspect');
+  const bh = document.getElementById('btn-hint');
+  bi.disabled = G.inspects <= 0;
+  bh.disabled = G.hints <= 0;
+  document.getElementById('inspect-ct').textContent = G.inspects;
+  document.getElementById('hint-ct').textContent = G.hints;
+
+  // choices
+  const cg = document.getElementById('choices');
+  cg.innerHTML = '';
+  q.choices.forEach((c,i) => {
+    const b = document.createElement('button');
+    b.className = 'choice-btn';
+    b.textContent = c;
+    b.dataset.i = i;
+    b.onclick = () => choose(i);
+    cg.appendChild(b);
+  });
+}
+
+function setShieldHUD() {
+  const p = document.getElementById('shield-pill');
+  document.getElementById('h-shield').textContent = G.shield;
+  p.className = 'hud-pill shield-pill';
+  if(G.shield<=3) p.className += ' crit';
+  else if(G.shield<=6) p.className += ' warn';
+}
+
+function startTimer() {
+  G.timerVal = 30;
+  const fill = document.getElementById('timer-fill');
+  const lbl = document.getElementById('art-timer');
+  fill.style.transition = 'none';
+  fill.style.width = '100%';
+  fill.className = 'timer-fill';
+  lbl.className = 'art-timer';
+  setTimeout(() => { fill.style.transition = 'width 1s linear'; }, 30);
+
+  G.timerInt = setInterval(() => {
+    G.timerVal--;
+    lbl.textContent = G.timerVal;
+    fill.style.width = (G.timerVal/30*100) + '%';
+    if(G.timerVal <= 10) { fill.className = 'timer-fill warn'; lbl.className = 'art-timer warn'; }
+    if(G.timerVal <= 5)  { fill.className = 'timer-fill danger'; lbl.className = 'art-timer danger'; }
+    if(G.timerVal <= 0)  { clearInterval(G.timerInt); timeout(); }
+  }, 1000);
+}
+
+function timeout() {
+  if(G.answered) return;
+  G.answered = true;
+  G.shield = Math.max(0, G.shield-1);
+  setShieldHUD();
+  const q = Q[G.currentMission.qs[G.qi]];
+  const btns = document.querySelectorAll('.choice-btn');
+  btns[q.correct].className = 'choice-btn correct';
+  btns.forEach(b => b.disabled = true);
+  showFeedback('timeout','TIME EXPIRED','Ran out of time. Correct answer was: '+q.choices[q.correct]+'. '+q.feedback);
+  G.results.push({label:q.type+' — '+q.from.split('\n')[0].substring(0,50), outcome:'skip', why:q.feedback});
+  document.getElementById('next-btn').style.display = 'inline-block';
+  if(G.shield<=0) setTimeout(()=>endMission(true),2000);
+}
+
+function choose(i) {
+  if(G.answered) return;
+  clearInterval(G.timerInt);
+  G.answered = true;
+  const q = Q[G.currentMission.qs[G.qi]];
+  const btns = document.querySelectorAll('.choice-btn');
+  const ok = i === q.correct;
+  btns[i].className = 'choice-btn ' + (ok?'correct':'wrong');
+  if(!ok) btns[q.correct].className = 'choice-btn correct';
+  btns.forEach(b=>b.disabled=true);
+  playSFX(ok ? 'correct' : 'wrong');
+
+  if(ok) {
+    G.score += 100; G.xp += 20; G.correct++;
+    document.getElementById('h-score').textContent = G.score;
+    showFeedback('good','✓ CORRECT',q.feedback);
+    G.results.push({label:q.type+' — '+q.from.split('\n')[0].substring(0,50), outcome:'ok', why:q.feedback});
+    showXPPop('+20 XP');
+  } else {
+    G.shield = Math.max(0, G.shield-1);
+    setShieldHUD();
+    showFeedback('bad','✗ INCORRECT',q.feedback);
+    G.results.push({label:q.type+' — '+q.from.split('\n')[0].substring(0,50), outcome:'fail', why:q.feedback});
+    if(G.shield<=0) {
+      document.getElementById('next-btn').style.display = 'inline-block';
+      document.getElementById('next-btn').textContent = 'END MISSION →';
+      document.getElementById('next-btn').onclick = ()=>endMission(true);
+      return;
+    }
+  }
+  const nb = document.getElementById('next-btn');
+  nb.style.display = 'inline-block';
+  nb.textContent = G.qi+1 >= G.currentMission.qs.length ? 'VIEW DEBRIEF →' : 'NEXT →';
+  nb.onclick = nextQ;
+}
+
+function showFeedback(cls, label, text) {
+  document.getElementById('fb-label').textContent = label;
+  document.getElementById('fb-text').textContent = text;
+  document.getElementById('feedback').className = 'feedback-box show ' + cls;
+}
+
+function nextQ() { G.qi++; loadQ(); }
+
+function useInspect() {
+  if(G.inspects<=0||G.answered) return;
+  playSFX('inspect');
+  G.inspects--;
+  document.getElementById('inspect-ct').textContent = G.inspects;
+  if(G.inspects<=0) document.getElementById('btn-inspect').disabled=true;
+  const q = Q[G.currentMission.qs[G.qi]];
+  document.getElementById('reveal-label').textContent = '🔍 INSPECT DATA';
+  document.getElementById('reveal-text').textContent = q.inspect;
+  document.getElementById('reveal-box').className = 'reveal-box show';
+}
+
+function useHint() {
+  if(G.hints<=0||G.answered) return;
+  playSFX('hint');
+  G.hints--;
+  document.getElementById('hint-ct').textContent = G.hints;
+  if(G.hints<=0) document.getElementById('btn-hint').disabled=true;
+  const q = Q[G.currentMission.qs[G.qi]];
+  document.getElementById('reveal-label').textContent = '💡 ANALYST HINT';
+  document.getElementById('reveal-text').textContent = q.hint;
+  document.getElementById('reveal-box').className = 'reveal-box show';
+}
+
+function exitGame() {
+  clearInterval(G.timerInt);
+  show('menu');
+}
+
+// ─── XP POP ───
+function showXPPop(txt) {
+  const el = document.createElement('div');
+  el.className = 'xp-pop';
+  el.textContent = txt;
+  el.style.cssText = 'top:80px;right:20px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 1400);
+}
+
+// ─── DEBRIEF ───
+function endMission(failed) {
+  clearInterval(G.timerInt);
+  G.played++;
+  if(G.score > G.best) G.best = G.score;
+  if(!failed && !G.done.includes(G.currentMission.id)) G.done.push(G.currentMission.id);
+  save();
+
+  const r = rank(); const nr = nextRank();
+  document.getElementById('db-label').textContent = failed ? '⚠ SHIELD DEPLETED — MISSION FAILED' : '✓ MISSION COMPLETE';
+  document.getElementById('db-score').textContent = G.score;
+  document.getElementById('db-mission').textContent = G.currentMission.title;
+  document.getElementById('db-rank').textContent = '⭐ ' + r.name;
+
+  const rl = document.getElementById('result-list');
+  rl.innerHTML = '';
+  G.results.forEach(res => {
+    const d = document.createElement('div');
+    d.className = 'result-item';
+    const sym = res.outcome==='ok'?'✓':res.outcome==='fail'?'✗':'!';
+    d.innerHTML = `<div class="ri-indicator ${res.outcome}">${sym}</div>
+      <div class="ri-content">
+        <div class="ri-label">${res.label}</div>
+        <div class="ri-text">${res.why}</div>
+      </div>`;
+    rl.appendChild(d);
+  });
+
+  const pct = nr ? Math.min(100, Math.round((G.xp-r.xp)/(nr.xp-r.xp)*100)) : 100;
+  document.getElementById('xp-cur-lbl').textContent = G.xp + ' XP';
+  document.getElementById('xp-next-lbl').textContent = nr ? 'Next: '+nr.name+' ('+nr.xp+'XP)' : 'MAX RANK';
+  setTimeout(()=>{ document.getElementById('xp-fill').style.width = pct+'%'; }, 300);
+
+  show('debrief');
+  refreshMenu();
+}
+
+// ─── INIT ───
+load();
+refreshMenu();
+</script>
+</body>
+</html>
